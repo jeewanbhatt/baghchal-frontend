@@ -5,7 +5,7 @@ const Rules = () => {
   return (
     <div className="rules-page">
       <div className="rules-container">
-        <h1>Bagh-Chal Rules 🐯🐐</h1>
+        <h1 className='rules-title'>Bagh-Chal Rules 🐯🐐</h1>
 
         <section>
           <h2>Objective</h2>
@@ -60,6 +60,11 @@ const Rules = () => {
           --bg-angle: 45deg;
         }
 
+
+        .rules-title {color: #fff;
+          text-shadow: 0 0 15px #00f2fe, 0 0 25px #4facfe;}
+
+          
         .rules-page {
           min-height: 100vh;
           display: flex;

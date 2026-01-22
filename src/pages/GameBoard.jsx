@@ -261,48 +261,181 @@ const GameBoard = () => {
     return (
         <div className="gameboard-page">
             <div className="board-container">
-                <h1 className='gameboard-title'>Bagh-Chal 🐯🐐</h1>
-                {/* UPDATED: show goats killed */}
-                <p>Turn: {state.turn} | Goats left: {state.goatsToPlace} | Goats killed: {state.captured}</p>
-                <div className="board">
-                    {Array.from({ length: ROWS }).map((_, r) => (
-                        <div key={r} className="row">
-                            {Array.from({ length: COLS }).map((_, c) => {
-                                const isTiger = state.tigers.some(t => t[0] === r && t[1] === c);
-                                const isGoat = state.goats.some(g => g[0] === r && g[1] === c);
-                                const isSelected = (selectedTiger?.[0] === r && selectedTiger?.[1] === c) || (selectedGoat?.[0] === r && selectedGoat?.[1] === c);
-                                return <div key={c} className={`cell ${isSelected ? "selected" : ""}`} onClick={() => handleClick(r, c)}>
+                <h1 className="gameboard-title">Bagh-Chal 🐯🐐</h1>
+                <p>
+                    Turn: {state.turn} | Goats left: {state.goatsToPlace} | Goats killed: {state.captured}
+                </p>
+
+                <div className="svg-board">
+                    <svg width="360" height="360" viewBox="0 0 360 360">
+                        {/* Horizontal lines */}
+                        {[0, 1, 2, 3, 4].map(i => (
+                            <line
+                                key={`h-${i}`}
+                                x1="40"
+                                y1={40 + i * 70}
+                                x2="320"
+                                y2={40 + i * 70}
+                                stroke="black"
+                                strokeWidth="2"
+                            />
+                        ))}
+
+                        {/* Vertical lines */}
+                        {[0, 1, 2, 3, 4].map(i => (
+                            <line
+                                key={`v-${i}`}
+                                x1={40 + i * 70}
+                                y1="40"
+                                x2={40 + i * 70}
+                                y2="320"
+                                stroke="black"
+                                strokeWidth="2"
+                            />
+                        ))}
+
+                        {/* Main diagonals */}
+                        <line x1="40" y1="40" x2="320" y2="320" stroke="black" strokeWidth="2" />
+                        <line x1="320" y1="40" x2="40" y2="320" stroke="black" strokeWidth="2" />
+
+                        {/* Secondary diagonals */}
+                        {[0, 1, 2, 3].map(r =>
+                            [0, 1, 2, 3].map(c => (
+                                <g key={`d-${r}-${c}`}>
+                                    <line
+                                        x1={40 + c * 70}
+                                        y1={40 + r * 70}
+                                        x2={40 + (c + 1) * 70}
+                                        y2={40 + (r + 1) * 70}
+                                        stroke="black"
+                                        strokeWidth="1"
+                                    />
+                                    <line
+                                        x1={40 + (c + 1) * 70}
+                                        y1={40 + r * 70}
+                                        x2={40 + c * 70}
+                                        y2={40 + (r + 1) * 70}
+                                        stroke="black"
+                                        strokeWidth="1"
+                                    />
+                                </g>
+                            ))
+                        )}
+                    </svg>
+
+                    {/* Clickable Nodes */}
+                    <div className="nodes">
+                        {points.map(([r, c]) => {
+                            const isTiger = state.tigers.some(t => t[0] === r && t[1] === c);
+                            const isGoat = state.goats.some(g => g[0] === r && g[1] === c);
+                            const isSelected =
+                                (selectedGoat?.[0] === r && selectedGoat?.[1] === c) ||
+                                (selectedTiger?.[0] === r && selectedTiger?.[1] === c);
+
+                            return (
+                                <div
+                                    key={`${r}-${c}`}
+                                    className={`node ${isSelected ? "selected" : ""}`}
+                                    style={{
+                                        left: `${40 + c * 70}px`,
+                                        top: `${40 + r * 70}px`
+                                    }}
+                                    onClick={() => handleClick(r, c)}
+                                >
                                     {isTiger ? "🐯" : isGoat ? "🐐" : ""}
                                 </div>
-                            })}
-                        </div>
-                    ))}
+                            );
+                        })}
+                    </div>
                 </div>
+
                 <div className="controls">
                     <button onClick={undoMove}>Undo</button>
                     <button onClick={restartGame}>Restart</button>
-                    {/* UPDATED: Exit button */}
                     <button onClick={() => navigate("/dashboard")}>Exit</button>
                 </div>
+
                 {winner && <div className="winner">{winner} Wins!</div>}
             </div>
 
             <style jsx>{`
-            .gameboard-title{color: #fff;
-          text-shadow: 0 0 15px #00f2fe, 0 0 25px #4facfe;}
-        .gameboard-page { height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(var(--bg-angle, 45deg), #1f1c2c, #928dab);}
-        .board-container { background: rgba(255,255,255,0.25); backdrop-filter: blur(20px); border-radius: 25px; padding: 40px; text-align:center; box-shadow: 0 20px 50px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.35);}
-        .board { display:grid; gap:5px; }
-        .row { display:grid; grid-template-columns: repeat(${COLS}, 60px); gap:5px; }
-        .cell { width:60px;height:60px; background:#f0e5d8; display:flex; justify-content:center; align-items:center; font-size:2rem; cursor:pointer; border:2px solid #000; border-radius:8px; }
-        .cell.selected { outline:3px solid yellow; }
-        .controls { margin-top:15px; display:flex; justify-content:center; gap:15px; }
-        button { padding:8px 16px; font-size:16px; cursor:pointer; border-radius:10px; border:none; background:#4facfe; color:#fff; transition:0.3s; }
-        button:hover { transform:scale(1.05); box-shadow:0 0 10px #fff; }
-        .winner { margin-top:10px; font-size:1.5rem; font-weight:bold; color:red; }
-      `}</style>
+      .gameboard-page {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(var(--bg-angle, 45deg), #1f1c2c, #928dab);
+      }
+
+      .board-container {
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        padding: 40px;
+        text-align: center;
+      }
+
+      .gameboard-title {
+        color: white;
+        text-shadow: 0 0 15px #00f2fe, 0 0 25px #4facfe;
+      }
+
+      .svg-board {
+        position: relative;
+        width: 360px;
+        height: 360px;
+        margin: 20px auto;
+      }
+
+      .nodes {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .node {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 26px;
+        cursor: pointer;
+      }
+
+      .node.selected {
+        outline: 3px solid yellow;
+        border-radius: 50%;
+      }
+
+      .controls {
+        margin-top: 15px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      button {
+        padding: 8px 16px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: none;
+        background: #4facfe;
+        color: white;
+        cursor: pointer;
+      }
+
+      .winner {
+        margin-top: 10px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: red;
+      }
+    `}</style>
         </div>
-    )
+    );
 };
 
 export default GameBoard;
